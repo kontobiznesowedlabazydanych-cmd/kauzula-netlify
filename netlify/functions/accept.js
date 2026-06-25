@@ -15,13 +15,21 @@ export async function handler(event) {
     }
 
     try {
+        const body = JSON.parse(event.body || "{}");
 
-        const body = JSON.parse(event.body);
+        const instagram = body.instagram || "";
+        const userAgent = body.userAgent || "";
+        const platform = body.platform || "";
+        const language = body.language || "";
 
-        const instagram = body.instagram;
-        const userAgent = body.userAgent;
-        const platform = body.platform;
-        const language = body.language;
+        if (!instagram) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({
+                    error: "Brak nazwy konta Instagram"
+                })
+            };
+        }
 
         const ip =
             event.headers["x-nf-client-connection-ip"] ||
@@ -31,19 +39,17 @@ export async function handler(event) {
 
         let browser = "Nieznana";
 
-        if (userAgent.includes("Chrome"))
-            browser = "Chrome";
-
-        else if (userAgent.includes("Firefox"))
-            browser = "Firefox";
-
-        else if (userAgent.includes("Safari"))
-            browser = "Safari";
-
-        else if (userAgent.includes("Edg"))
+        if (userAgent.includes("Edg")) {
             browser = "Microsoft Edge";
+        } else if (userAgent.includes("Chrome")) {
+            browser = "Chrome";
+        } else if (userAgent.includes("Firefox")) {
+            browser = "Firefox";
+        } else if (userAgent.includes("Safari")) {
+            browser = "Safari";
+        }
 
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from("acceptances")
             .insert([
                 {
@@ -54,41 +60,41 @@ export async function handler(event) {
                     platform: platform,
                     language: language
                 }
-            ]);
+            ])
+            .select();
 
         if (error) {
+            console.error("SUPABASE ERROR:", error);
 
             return {
-
                 statusCode: 500,
-                body: JSON.stringify(error)
-
+                body: JSON.stringify({
+                    success: false,
+                    source: "supabase",
+                    error: error.message,
+                    details: error
+                })
             };
-
         }
 
         return {
-
             statusCode: 200,
             body: JSON.stringify({
-
-                success: true
-
+                success: true,
+                saved: data
             })
-
         };
 
-    }
-
-    catch (err) {
+    } catch (err) {
+        console.error("CATCH ERROR:", err);
 
         return {
-
             statusCode: 500,
-            body: JSON.stringify(err)
-
+            body: JSON.stringify({
+                success: false,
+                source: "catch",
+                error: err.message
+            })
         };
-
     }
-
 }
