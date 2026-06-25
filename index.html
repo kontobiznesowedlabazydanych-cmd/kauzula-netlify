@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klauzula poufności</title>
+
+    <style>
+        body {
+            background: #f2f5f7;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0px 5px 20px rgba(0,0,0,.15);
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        textarea{
+            width:100%;
+            height:350px;
+            padding:15px;
+            resize:none;
+            font-size:15px;
+            margin-top:20px;
+            margin-bottom:20px;
+        }
+
+        input[type=text]{
+            width:100%;
+            padding:14px;
+            font-size:16px;
+            margin-top:10px;
+            margin-bottom:20px;
+        }
+
+        button{
+            background:#0d6efd;
+            color:white;
+            border:none;
+            padding:15px 35px;
+            font-size:18px;
+            border-radius:10px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#084298;
+        }
+
+        a{
+            color:#0d6efd;
+            text-decoration:none;
+        }
+
+        .checkbox{
+            margin-top:20px;
+            margin-bottom:30px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Klauzula poufności i regulamin</h1>
+
+<p>
+
+Przed rozpoczęciem rozmowy należy zaakceptować poniższą klauzulę.
+
+<br><br>
+
+<a href="administrator.html" target="_blank">
+
+Administrator danych
+
+</a>
+
+</p>
+
+<textarea readonly>
+
+KLAUZULA POUFNOŚCI
+
+Rozpoczęcie lub kontynuowanie korespondencji oznacza akceptację niniejszej klauzuli.
+
+Wszelkie informacje, wiadomości, dokumenty, materiały, pomysły, projekty oraz inne treści przekazane podczas prywatnej rozmowy mają charakter poufny.
+
+Osoba przystępująca do rozmowy zobowiązuje się do:
+
+• niekopiowania treści rozmowy,
+
+• nieudostępniania treści rozmowy osobom trzecim,
+
+• niepublikowania zrzutów ekranu,
+
+• niewykorzystywania uzyskanych informacji bez zgody autora,
+
+• zachowania pełnej poufności zarówno w trakcie rozmowy jak i po jej zakończeniu.
+
+Naruszenie obowiązku poufności może skutkować dochodzeniem roszczeń zgodnie z obowiązującymi przepisami prawa.
+
+Kliknięcie przycisku "Akceptuję" oznacza zaakceptowanie niniejszej klauzuli oraz regulaminu.
+
+</textarea>
+
+<label>
+
+Nazwa konta na Instagramie
+
+</label>
+
+<input
+type="text"
+id="instagram"
+placeholder="@twoj_login"
+required>
+
+<div class="checkbox">
+
+<label>
+
+<input
+type="checkbox"
+id="zgoda">
+
+Oświadczam, że zapoznałem(-am) się z klauzulą poufności i akceptuję jej treść.
+
+</label>
+
+</div>
+
+<button onclick="acceptClause()">
+
+Akceptuję
+
+</button>
+
+</div>
+
+<script>
+
+async function acceptClause(){
+
+const instagram=document.getElementById("instagram").value.trim();
+
+const zgoda=document.getElementById("zgoda").checked;
+
+if(instagram==""){
+
+alert("Podaj nazwę swojego konta na Instagramie.");
+
+return;
+
+}
+
+if(!zgoda){
+
+alert("Musisz zaakceptować klauzulę.");
+
+return;
+
+}
+
+const response=await fetch("/.netlify/functions/accept",{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":"application/json"
+
+},
+
+body:JSON.stringify({
+
+instagram:instagram,
+
+userAgent:navigator.userAgent,
+
+platform:navigator.platform,
+
+language:navigator.language
+
+})
+
+});
+
+if(response.ok){
+
+window.location.href="success.html";
+
+}
+
+else{
+
+alert("Nie udało się zapisać akceptacji.");
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
